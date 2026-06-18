@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:mutolaa/presenter/auth/LoginScreen.dart';
+import 'package:mutolaa/presenter/navigation/MainNavigationScreen.dart';
+import 'package:mutolaa/services/audio_book_handler.dart';
+import 'package:mutolaa/supabase_config.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeAudioService();
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.publishableKey,
+    );
+  }
   runApp(const MyApp());
 }
 
@@ -10,12 +23,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Mutolaa',
       theme: ThemeData(
-
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home:Scaffold(),
+      home:
+          SupabaseConfig.isConfigured &&
+              Supabase.instance.client.auth.currentSession != null
+          ? const MainNavigationScreen()
+          : const LoginScreen(),
     );
   }
 }
